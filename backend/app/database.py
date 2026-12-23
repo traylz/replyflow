@@ -3,7 +3,7 @@ from pathlib import Path
 import sqlite3
 from uuid import uuid4
 
-SCHEMA = Path(__file__).resolve().parents[1] / "migrations" / "001.sql"
+SCHEMA = Path(__file__).resolve().parents[1] / "migrations"
 
 
 def new_id():
@@ -51,6 +51,7 @@ def transaction(url):
 
 def migrate(url):
     with transaction(url) as db:
-        for statement in SCHEMA.read_text().split(";"):
-            if statement.strip():
-                db.execute(statement)
+        for script in sorted(SCHEMA.glob("*.sql")):
+            for statement in script.read_text().split(";"):
+                if statement.strip():
+                    db.execute(statement)

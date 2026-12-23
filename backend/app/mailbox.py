@@ -40,3 +40,26 @@ def record(db, connection_id, event):
                letter.subject, letter.body, int(time()))
     return db.one("SELECT id FROM messages WHERE connection_id=? AND provider_id=?",
                   connection_id, letter.id)["id"]
+
+
+def find(db, owner, phrase, cursor=None):
+    """Stable keyset pagination within the signed-in account."""
+    needle = phrase.lower().replace("!", "!!").replace("%", "!%").replace("_", "!_")
+    pattern = "%" + needle + "%"
+    params = [owner, pattern, pattern]
+    boundary = ""
+    if cursor:
+        last = db.one("""SELECT m.id,m.received_at FROM messages m
+                         JOIN connections c ON c.id=m.connection_id
+                         WHERE c.owner_id=? AND m.id=?""", owner, cursor)
+        if last is None:
+            return None
+        boundary = "AND (m.received_at < ? OR (m.received_at = ? AND m.id > ?))"
+        params.extend([last["received_at"], last["received_at"], last["id"]])
+    rows = db.many("""SELECT m.id,m.subject,m.sender,m.received_at,
+                      (SELECT count(*) FROM replies r WHERE r.message_id=m.id) AS replies
+                      FROM messages m JOIN connections c ON c.id=m.connection_id
+                      WHERE c.owner_id=? AND (lower(m.subject) LIKE ? ESCAPE '!'
+                      OR lower(m.sender) LIKE ? ESCAPE '!') """ + boundary +
+                   " ORDER BY m.received_at DESC,m.id ASC LIMIT 21", *params)
+    return {"items": rows[:20], "next": rows[19]["id"] if len(rows)>20 else None}
