@@ -1,0 +1,5 @@
+[
+  {"delivered":"09:17:20Z","delivery":"event-morning-18","item":"mail-113","attempt":1},
+  {"delivered":"09:17:23Z","delivery":"event-morning-18","item":"mail-113","attempt":2},
+  {"delivered":"09:24:41Z","delivery":"event-sync-92","item":"mail-113","attempt":1}
+]

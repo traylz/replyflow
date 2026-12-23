@@ -1,0 +1,11 @@
+{
+  "delivery_id": "event-morning-18",
+  "subscription": "inbox/jo@lumen.example",
+  "message": {
+    "id": "mail-113",
+    "thread": "design-week",
+    "sender": "casey@harbour.example",
+    "subject": "Can we move the workshop?",
+    "body": "Hi Jo, could we move the design workshop to Thursday? Please let me know if that works for you."
+  }
+}
