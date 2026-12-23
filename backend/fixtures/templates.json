@@ -1,0 +1,10 @@
+{
+  "starter": [
+    {"label":"Scheduling","instructions":"Ask for two alternative times. Do not commit to an appointment."},
+    {"label":"Out of office","instructions":"Acknowledge receipt. I will read the message when I return."}
+  ],
+  "studio": [
+    {"label":"Project enquiry","instructions":"Ask for the project timeline and the best number to call."},
+    {"label":"Workshop","instructions":"Acknowledge the invitation. Ask for the agenda in advance."}
+  ]
+}

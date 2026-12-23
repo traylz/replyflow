@@ -16,7 +16,7 @@ def accept(db, event):
         return None
 
     cid = connection["id"]
-    mid = mailbox.record(db, cid, event)
+    mid = mailbox.record(db, cid, event.message)
     receipt = db.execute("""INSERT INTO deliveries VALUES (?,?,?)
                             ON CONFLICT(connection_id,delivery_id) DO NOTHING""",
                          cid, event.delivery_id, mid)

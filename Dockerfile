@@ -17,4 +17,4 @@ COPY backend/migrations ./migrations
 COPY --from=dashboard /web/dist /srv/frontend/dist
 USER 10001:10001
 EXPOSE 8080
-CMD ["python","-m","uvicorn","app.api:app","--host","127.0.0.1","--port","8080"]
+CMD ["python","-m","app.entry","api"]

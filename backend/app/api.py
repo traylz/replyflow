@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
-from . import accounts, assistant, ingest, mailbox, outlook, queueing
+from . import accounts, assistant, dashboard, ingest, mailbox, outlook, queueing, rules
 from .model import Chat, Tape
 from .database import migrate, transaction
 from .settings import load_settings
@@ -114,7 +114,8 @@ def create_app(url=None, model=None, profile=None):
             synthetic = dict(form.model_dump(), connection_id=conn["id"],
                              sender=user["address"], thread_key="preview")
             prefs = mailbox.settings(db, user["id"])
-            return {"text": assistant.draft(db, synthetic, prefs["instructions"], model)}
+            text = assistant.draft(db, synthetic, prefs["instructions"], model)
+            return {"text": rules.finish(text, rules.read(db, user["id"]))}
 
     @app.post("/events/inbox", status_code=202)
     def receive(event: outlook.Delivery, tasks: BackgroundTasks):
@@ -124,6 +125,7 @@ def create_app(url=None, model=None, profile=None):
             tasks.add_task(queueing.consume, url, job, config, model)
         return {"received": True}
 
+    app.include_router(dashboard.routes(url, require_user, config))
     bundle = ROOT / "frontend/dist"
     if bundle.is_dir():
         app.mount("/", StaticFiles(directory=bundle, html=True), name="web")

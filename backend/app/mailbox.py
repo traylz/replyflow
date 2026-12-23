@@ -32,8 +32,7 @@ def detail(db, owner, message_id):
     return item
 
 
-def record(db, connection_id, event):
-    letter = event.message
+def record(db, connection_id, letter):
     db.execute("""INSERT INTO messages VALUES (?,?,?,?,?,?,?,?)
                    ON CONFLICT(connection_id,provider_id) DO NOTHING""",
                new_id(), connection_id, letter.id, letter.thread, letter.sender,

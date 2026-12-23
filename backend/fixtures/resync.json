@@ -1,0 +1,7 @@
+{
+  "cursor":"backfill-002",
+  "messages":[
+    {"id":"arch-01","sender":"team@harbour.example","thread":"design-week","subject":"Draft agenda","body":"We'll discuss chairs and lighting on Thursday."},
+    {"id":"arch-02","sender":"hello@north.example","thread":"travel","subject":"Hotel options","body":"Please confirm by the end of the week."}
+  ]
+}
