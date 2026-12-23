@@ -1,0 +1,30 @@
+* { box-sizing: border-box }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #152c2d; background: #f4f7f5 }
+header, .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+header { background: white; padding: 16px max(5vw, (100vw - 1060px)/2); border-bottom: 1px solid #dfe7e2 }
+header strong { font-size: 21px; letter-spacing: -.6px }
+header strong span { display: inline-block; width: 32px; border-radius: 10px; text-align: center; color: white; background: #126458 }
+main { margin: 36px auto; width: min(90vw, 1060px) }
+.grid { display: grid; grid-template-columns: 1fr 1.1fr; align-items: start; gap: 24px }
+.panel { min-width: 0; padding: clamp(18px, 3vw, 32px); background: white; border-radius: 18px; border: 1px solid #dfe7e2; overflow-wrap: anywhere }
+.login { max-width: 440px; margin: 10vh auto }
+h1 { margin: 0 0 18px; line-height: 1.15; letter-spacing: -.04em; font-size: clamp(26px,4vw,36px) }
+h2 { margin: 0; font-size: 19px; letter-spacing: -.03em }
+p, small { color: #526664; white-space: pre-wrap }
+label, small { display: block; margin: 12px 0 6px; font-size: 14px }
+input, textarea { font: inherit; width: 100%; margin: 6px 0; border-radius: 9px; border: 1px solid #c9d5d0; padding: 11px; resize: vertical }
+.toggle { display: flex; gap: 9px; align-items: center }
+input[type=checkbox] { width: 18px; height: 18px; accent-color: #126458 }
+button { font: inherit; font-size: 14px; font-weight: 600; color: white; background: #126458; border: 0; border-radius: 9px; padding: 11px 16px; cursor: pointer }
+button:disabled { opacity: .55; cursor: default }
+button:enabled:hover { background: #0c4a43; color: white }
+.plain, .row { color: #126458; background: transparent }
+.row { width: 100%; text-align: left; padding: 16px 8px; overflow-wrap: anywhere }
+.row small { color: inherit; margin: 3px 0 0; font-weight: 400 }
+hr, article { border: 0; border-top: 1px solid #e3e9e6 }
+hr { margin: 26px 0 }
+blockquote, .tag { margin: 14px 0; background: #e7f3ef; padding: 14px; border-radius: 10px; white-space: pre-wrap }
+.tag { margin: 0 0 18px; font-size: 13px; padding: 6px 12px; white-space: nowrap }
+[role=alert] { color: #952e21 }
+[role=status] { margin-left: 12px; font-size: 14px }
+@media(max-width: 760px) { .grid { grid-template-columns: 1fr } }

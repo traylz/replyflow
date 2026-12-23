@@ -1,0 +1,37 @@
+name: ReplyFlow checks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r backend/requirements.txt
+      - run: python -m unittest discover -s tests -v
+        working-directory: backend
+
+  image:
+    needs: contracts
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      TF_VAR_image_tag: rc-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the service and its dashboard
+        run: |
+          docker build --platform linux/amd64 --target service \
+            --tag "replyflow:$TF_VAR_image_tag" .
+      - name: Verify the packaged configuration and static entrypoint
+        run: |
+          docker run --rm --network none "replyflow:$TF_VAR_image_tag" \
+            python -c 'from app.api import ROOT,app; assert (ROOT / "frontend/dist/index.html").is_file(); assert "/api/me" in app.openapi()["paths"]'
