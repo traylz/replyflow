@@ -1,6 +1,7 @@
 import React, {useEffect, useMemo, useState} from "react"
 import {createRoot} from "react-dom/client"
 import {client, type Profile, type Message, type Detail} from "./api"
+import {MailboxControls, InboxActions} from "./MailboxControls"
 import "./styles.css"
 
 function App() {
@@ -14,22 +15,24 @@ function App() {
   const [preview, setPreview] = useState("")
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
-  const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState(0)
+  const busy = pending > 0
   const request = useMemo(() => client(token), [token])
 
   async function run(action: () => Promise<void>) {
-    setBusy(true)
+    setPending(n => n+1)
     setError("")
     setNotice("")
     try { await action() }
     catch (e) { setError(e instanceof Error ? e.message : "Please try again.") }
-    finally { setBusy(false) }
+    finally { setPending(n => n-1) }
   }
 
   async function refresh() {
     const [user, messages] = await Promise.all([
       request<Profile>("me"), request<Message[]>("messages")
     ])
+    setSelected(null)
     setMe(user)
     setActive(Boolean(user.enabled))
     setInstructions(user.instructions)
@@ -74,7 +77,7 @@ function App() {
           {signup ? "I already have an account" : "Create an account"}
         </button>
       </form> : me ? <>
-        <div className="bar"><h1>Personal assistant</h1><span className="tag">{me.enabled ? "Replies on" : "Paused"}</span></div>
+        <div className="bar"><h1>Personal assistant</h1><span className="tag">{me.enabled ? "Assistant on" : "Paused"}</span></div>
         <div className="grid">
           <section className="panel">
             <h2>Outlook mailbox</h2>
@@ -84,7 +87,7 @@ function App() {
               await refresh()
             })}>Connect Outlook · simulation</button> : <>
               <label className="toggle"><input type="checkbox" checked={active}
-                onChange={e => setActive(e.target.checked)} /> Automatically reply to new mail</label>
+                onChange={e => setActive(e.target.checked)} /> Process new mail</label>
               <label>Reply instructions<textarea rows={5} maxLength={2000} value={instructions}
                 onChange={e => setInstructions(e.target.value)} placeholder="Be concise and sign off with my first name." /></label>
               <button disabled={busy || !dirty} onClick={() => run(async () => {
@@ -94,6 +97,8 @@ function App() {
                 setNotice("Settings saved.")
               })}>Save changes</button>
               <span role="status">{notice}</span>
+              <MailboxControls request={request} run={run} busy={busy}
+                instructions={instructions} choose={setInstructions} refresh={refresh} />
               <hr/>
               <h2>Preview a reply</h2>
               <p>Preview uses saved instructions and a recorded model response. Nothing is sent.</p>
@@ -110,12 +115,8 @@ function App() {
             </>}
           </section>
           <section className="panel">
-            <div className="bar"><h2>Recent mail</h2>
-              <button className="plain" disabled={busy} onClick={() => run(async () => {
-                setItems(await request<Message[]>("messages"))
-                setSelected(null)
-              })}>Refresh</button>
-            </div>
+            {me.mailbox && <InboxActions request={request} run={run} busy={busy}
+              show={rows => {setItems(rows); setSelected(null)}} />}
             {!items.length && <p>New messages and replies will appear here.</p>}
             {items.map(item => <article key={item.id}>
               <button className="row" disabled={busy} aria-expanded={item.id === selected?.id} onClick={() => run(async () =>

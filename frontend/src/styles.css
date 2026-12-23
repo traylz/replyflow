@@ -28,3 +28,9 @@ blockquote, .tag { margin: 14px 0; background: #e7f3ef; padding: 14px; border-ra
 [role=alert] { color: #952e21 }
 [role=status] { margin-left: 12px; font-size: 14px }
 @media(max-width: 760px) { .grid { grid-template-columns: 1fr } }
+details { border-top: 1px solid #e3e9e6; margin-top: 18px; padding-top: 14px }
+summary { color: #155f54; font-weight: 600; cursor: pointer; font-size: 15px }
+select { display: block; background: white; border-radius: 8px; border: 1px solid #c9d5d0; padding: 10px; margin-top: 6px; width: 100%; font: inherit }
+article { padding: 8px 0 }
+h3 { font-size: 16px; margin: 0 }
+:focus-visible { outline: 3px solid #35877a; outline-offset: 2px }
