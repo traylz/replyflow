@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
 from .database import migrate, transaction
@@ -27,10 +28,9 @@ def main():
         with transaction(url) as db:
             print(json.dumps({"removed": sweep(db)}))
         return
-    if not args.job_file:
-        parser.error("offline worker expects --job-file with a JSON array of recorded jobs")
+    batch = args.job_file.read_text() if args.job_file else sys.stdin.read()
     profile = load_settings()
-    for row in json.loads(args.job_file.read_text()):
+    for row in json.loads(batch or "[]"):
         print(consume(url, Job(**row), profile, Chat(Tape())))
 
 
