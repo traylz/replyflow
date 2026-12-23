@@ -1,0 +1,5 @@
+[
+  {"address":"jo@lumen.example","provider":"outlook","zone":"Europe/London"},
+  {"address":"kit@north.example","provider":"outlook","zone":"America/New_York"},
+  {"address":"inez@port.example","provider":"outlook","zone":"Europe/Lisbon"}
+]

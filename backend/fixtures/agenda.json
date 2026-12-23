@@ -1,0 +1,10 @@
+{
+  "plan": {
+    "tool_calls": [
+      {"type":"function","function":{"name":"search","arguments":"{\"phrase\":\"agenda\"}"}}
+    ]
+  },
+  "compose": {
+    "content":"Thanks for reaching out. I will check the agenda and confirm."
+  }
+}
