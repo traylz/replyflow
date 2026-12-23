@@ -21,6 +21,27 @@ class Tape:
         return self.samples[key]
 
 
+class Catalogue:
+    """Select a recorded response by topic. Never sends content to a network."""
+    def __init__(self):
+        self.samples = {
+            key: Tape(key + ".json")
+            for key in ("completion", "agenda", "summary", "general")
+        }
+
+    def complete(self, *, messages, tools):
+        request = messages[0]["content"].casefold()
+        if not tools and request.startswith("summarise the following conversation"):
+            topic = "summary"
+        elif "subject: " in request and "agenda" in request:
+            topic = "agenda"
+        elif "workshop" in request:
+            topic = "completion"
+        else:
+            topic = "general"
+        return self.samples[topic].complete(messages=messages, tools=tools)
+
+
 class Chat:
     def __init__(self, provider: CompletionPort):
         self.provider = provider

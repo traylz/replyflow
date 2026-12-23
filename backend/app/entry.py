@@ -8,7 +8,7 @@ from pathlib import Path
 from .database import migrate, transaction
 from .ingest import Job
 from .lifecycle import sweep
-from .model import Chat, Tape
+from .model import Catalogue, Chat
 from .queueing import consume
 from .settings import load_settings
 
@@ -31,7 +31,7 @@ def main():
     batch = args.job_file.read_text() if args.job_file else sys.stdin.read()
     profile = load_settings()
     for row in json.loads(batch or "[]"):
-        print(consume(url, Job(**row), profile, Chat(Tape())))
+        print(consume(url, Job(**row), profile, Chat(Catalogue())))
 
 
 if __name__ == "__main__":

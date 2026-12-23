@@ -10,6 +10,7 @@ function App() {
   const [me, setMe] = useState<Profile | null>(null)
   const [items, setItems] = useState<Message[]>([])
   const [selected, setSelected] = useState<Detail | null>(null)
+  const [summary, setSummary] = useState<{id:string,text:string} | null>(null)
   const [instructions, setInstructions] = useState("")
   const [active, setActive] = useState(false)
   const [preview, setPreview] = useState("")
@@ -33,6 +34,7 @@ function App() {
       request<Profile>("me"), request<Message[]>("messages")
     ])
     setSelected(null)
+    if (!user.mailbox) { setPreview(""); setSummary(null) }
     setMe(user)
     setActive(Boolean(user.enabled))
     setInstructions(user.instructions)
@@ -42,6 +44,7 @@ function App() {
 
   function clearSession() {
     setToken("")
+    setSummary(null)
     setItems([])
     setSelected(null)
     setPreview("")
@@ -126,6 +129,11 @@ function App() {
               </button>
               {item.id === selected?.id && <>
                 <p>{selected.body}</p>
+                <button className="plain" disabled={busy} onClick={() => run(async () => {
+                  const result = await request<{summary:string}>("messages/" + item.id + "/summary","POST")
+                  setSummary({id:item.id, text:result.summary})
+                })}>Summarise thread</button>
+                {summary?.id === item.id && <blockquote><small>Thread summary</small>{summary.text}</blockquote>}
                 {selected.replies.map((reply, i) => <blockquote key={i}>
                   <small>To {reply.destination} · {reply.status}</small>{reply.content}
                 </blockquote>)}

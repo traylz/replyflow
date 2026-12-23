@@ -9,8 +9,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
-from . import accounts, assistant, dashboard, ingest, mailbox, outlook, queueing, rules
-from .model import Chat, Tape
+from . import accounts, assistant, conversations, dashboard, ingest, mailbox, outlook, queueing, rules
+from .model import Catalogue, Chat
 from .database import migrate, transaction
 from .settings import load_settings
 
@@ -35,7 +35,7 @@ class Preview(BaseModel):
 
 def create_app(url=None, model=None, profile=None):
     url = url or os.getenv("DATABASE_URL", "review.sqlite")
-    model = model or Chat(Tape())
+    model = model or Chat(Catalogue())
     config = load_settings(profile)
 
     @asynccontextmanager
@@ -104,6 +104,14 @@ def create_app(url=None, model=None, profile=None):
             if not item:
                 raise HTTPException(404, "Message not found")
             return item
+
+    @app.post("/api/messages/{message_id}/summary")
+    def summary(message_id: str, user=Depends(require_user)):
+        with transaction(url) as db:
+            result = conversations.summarise(db, user["id"], message_id, model)
+        if result is None:
+            raise HTTPException(404, "Message not found")
+        return result
 
     @app.post("/api/preview")
     def preview(form: Preview, user=Depends(require_user)):

@@ -97,3 +97,29 @@ class DashboardTests(unittest.TestCase):
         other = self.open_account("kit@north.example")
         self.assertEqual(self.client.get("/api/templates", headers=other).json(), [])
         self.assertEqual(len(self.read("templates")), 2)
+
+    def test_thread_summary_stays_in_mailbox_and_has_no_delivery(self):
+        self.client.post("/api/sync", headers=self.owner).raise_for_status()
+        row = self.read("find?q=agenda")["items"][0]
+        path = "/api/messages/" + row["id"] + "/summary"
+        other = self.open_account("kit@north.example")
+        self.assertEqual(self.client.post(path, headers=other).status_code, 404)
+        summary = self.client.post(path, headers=self.owner).json()
+        self.assertEqual(summary["excerpt_count"], 1)
+        self.assertTrue(summary["summary"])
+        self.assertEqual(self.read("find?q=agenda")["items"][0]["replies"], 0)
+
+    def test_search_cursor_is_scoped(self):
+        self.client.post("/api/sync", headers=self.owner).raise_for_status()
+        anchor = self.read("find")["items"][0]["id"]
+        other = self.open_account("kit@north.example")
+        result = self.client.get("/api/find", params={"after": anchor}, headers=other)
+        self.assertEqual(result.status_code, 400)
+
+    def test_saved_signoff_is_in_preview(self):
+        self.client.put("/api/rules", headers=self.owner,
+                        json={"signoff":"Thanks, Jo"}).raise_for_status()
+        preview = self.client.post("/api/preview", headers=self.owner,
+                                   json={"subject":"Agenda", "body":"Any changes?"})
+        self.assertTrue(preview.json()["text"].endswith("Thanks, Jo"))
+        self.assertIn("agenda", preview.json()["text"])
