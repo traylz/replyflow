@@ -1,0 +1,13 @@
+{
+  "plan": {
+    "tool_calls": [
+      {
+        "type": "function",
+        "function": {"name": "conversation", "arguments": "{\"thread\": \"design-week\"}"}
+      }
+    ]
+  },
+  "compose": {
+    "content": "Hi Casey, thanks for checking. I'll confirm the new time shortly. Jo"
+  }
+}
