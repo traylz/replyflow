@@ -1,5 +1,5 @@
 import logging
-from . import assistant, review, rules
+from . import assistant, consent, review, rules
 from .outlook import deliver
 
 log = logging.getLogger("replyflow.jobs")
@@ -16,6 +16,8 @@ def process(db, job, profile, model):
     if not account or not account["enabled"] or not profile["automatic_replies"]:
         return "paused"
 
+    if not consent.available(db, job.connection_id):
+        return "reconnect"
     options = rules.read(db, account["owner_id"])
     if source["sender"].lower() in options.muted:
         return "muted"

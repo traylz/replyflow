@@ -1,4 +1,4 @@
-export type Profile = {address: string, mailbox: string | null, enabled: number, instructions: string}
+export type Profile = {address: string, mailbox: string | null, grant_status: string | null, enabled: number, instructions: string}
 export type Message = {id: string, sender: string, subject: string, received_at: number, replies: number}
 export type Detail = Omit<Message, 'replies'> & {
   body: string, replies: {content: string, destination: string, status: string}[]

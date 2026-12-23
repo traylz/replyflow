@@ -30,6 +30,7 @@ def remove_items(db, cid, before=None):
 
 
 def disconnect(db, owner):
+    db.execute("DELETE FROM consent_requests WHERE owner_id=?", owner)
     conn = db.one("SELECT id FROM connections WHERE owner_id=?", owner)
     if conn:
         remove_items(db, conn["id"])

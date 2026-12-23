@@ -35,6 +35,8 @@ def routes(url, require_user, profile):
             state = review.decide(db, user["id"], draft_id, choice.action == "approve")
             if state is None:
                 raise HTTPException(404, "Draft no longer available")
+            if state == "reconnect":
+                raise HTTPException(409, "Reconnect the mailbox first")
             if state == "muted":
                 raise HTTPException(409, "Sender is muted")
             return {"status": state}

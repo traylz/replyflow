@@ -1,6 +1,6 @@
 """Inbox for replies that need the owner's decision."""
 from time import time
-from . import outlook, rules
+from . import consent, outlook, rules
 from .database import new_id
 
 
@@ -28,6 +28,8 @@ def decide(db, owner, draft_id, approve):
                    owner, draft_id, now)
     if not draft:
         return None
+    if approve and not consent.available(db, draft["connection_id"]):
+        return "reconnect"
     if approve and draft["sender"].lower() in rules.read(db, owner).muted:
         return "muted"
     state = "sent" if approve else "dismissed"

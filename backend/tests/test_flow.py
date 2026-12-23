@@ -22,7 +22,8 @@ class InboxTest(unittest.TestCase):
             "address": address, "password": "fixture passphrase only"})
         self.assertEqual(result.status_code, 201)
         headers = {"Authorization": "Bearer " + result.json()["token"]}
-        self.assertTrue(self.api.post("/api/connect", headers=headers).is_success)
+        state = self.api.post("/api/connect", headers=headers).json()
+        self.api.post("/api/consent", headers=headers, json=state).raise_for_status()
         return headers
 
     def enable(self):

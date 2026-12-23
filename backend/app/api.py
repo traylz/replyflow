@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
-from . import accounts, assistant, conversations, dashboard, ingest, mailbox, outlook, queueing, rules
+from . import accounts, assistant, consent, conversations, dashboard, ingest, mailbox, outlook, queueing, rules
 from .model import Catalogue, Chat
 from .database import migrate, transaction
 from .settings import load_settings
@@ -21,6 +21,10 @@ BEARER = HTTPBearer()
 class Credentials(BaseModel):
     address: str = Field(pattern=outlook.ADDRESS)
     password: str = Field(min_length=12, max_length=128)
+
+
+class ConsentReturn(BaseModel):
+    state: str = Field(min_length=16, max_length=256)
 
 
 class Preferences(BaseModel):
@@ -83,7 +87,14 @@ def create_app(url=None, model=None, profile=None):
     @app.post("/api/connect")
     def connect(user=Depends(require_user)):
         with transaction(url) as db:
-            outlook.connect(db, user)
+            return {"state": consent.start(db, user["id"])}
+
+    @app.post("/api/consent")
+    def complete(form: ConsentReturn, user=Depends(require_user)):
+        with transaction(url) as db:
+            accepted = consent.finish(db, user, form.state, consent.Partner())
+        if not accepted:
+            raise HTTPException(409, "Start a new connection request")
         return {"connected": True}
 
     @app.put("/api/preferences")

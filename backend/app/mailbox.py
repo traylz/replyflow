@@ -4,8 +4,10 @@ from .database import new_id
 
 
 def settings(db, owner):
-    return db.one("""SELECT p.enabled,p.instructions,c.address AS mailbox
+    return db.one("""SELECT p.enabled,p.instructions,c.address AS mailbox,
+                     g.status AS grant_status
                      FROM preferences p LEFT JOIN connections c ON p.owner_id=c.owner_id
+                     LEFT JOIN grant_state g ON c.id=g.connection_id
                      WHERE p.owner_id=?""", owner)
 
 

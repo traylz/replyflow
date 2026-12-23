@@ -21,7 +21,8 @@ class DashboardTests(unittest.TestCase):
         session = self.client.post("/api/register", json={
             "address": email, "password": "temporary sample passphrase"})
         headers = {"Authorization": "Bearer " + session.json()["token"]}
-        self.client.post("/api/connect", headers=headers).raise_for_status()
+        state = self.client.post("/api/connect", headers=headers).json()
+        self.client.post("/api/consent", headers=headers, json=state).raise_for_status()
         self.client.put("/api/preferences", headers=headers,
                         json={"enabled": True, "instructions": "Be brief."}).raise_for_status()
         return headers
@@ -75,7 +76,8 @@ class DashboardTests(unittest.TestCase):
         self.client.delete("/api/connection", headers=self.owner).raise_for_status()
         self.assertFalse(self.read("me")["enabled"])
         self.assertIsNone(self.read("me")["mailbox"])
-        self.client.post("/api/connect", headers=self.owner).raise_for_status()
+        state = self.client.post("/api/connect", headers=self.owner).json()
+        self.client.post("/api/consent", headers=self.owner, json=state).raise_for_status()
         self.assertEqual(self.read("messages"), [])
         self.assertEqual(self.read("drafts"), [])
 
@@ -123,3 +125,33 @@ class DashboardTests(unittest.TestCase):
                                    json={"subject":"Agenda", "body":"Any changes?"})
         self.assertTrue(preview.json()["text"].endswith("Thanks, Jo"))
         self.assertIn("agenda", preview.json()["text"])
+
+    def test_consent_is_one_time_and_bound_to_account(self):
+        other = self.open_account("kit@north.example")
+        state = self.client.post("/api/connect", headers=self.owner).json()
+        for headers, expected in [(other, 409), (self.owner, 200), (self.owner, 409)]:
+            result = self.client.post("/api/consent", headers=headers, json=state)
+            self.assertEqual(result.status_code, expected)
+
+    def test_outstanding_consent_cannot_undo_disconnect(self):
+        state = self.client.post("/api/connect", headers=self.owner).json()
+        self.client.delete("/api/connection", headers=self.owner).raise_for_status()
+        response = self.client.post("/api/consent", headers=self.owner, json=state)
+        self.assertEqual(response.status_code, 409)
+        self.assertIsNone(self.read("me")["mailbox"])
+
+    def test_grant_timeout_then_loss_of_consent(self):
+        from app.consent import renew_due
+
+        class Offline:
+            def renew(self, connection):
+                raise TimeoutError
+
+        with transaction(self.path) as db:
+            grant = db.one("SELECT * FROM grant_state")
+            result = renew_due(db, Offline(), grant["renew_at"])
+            self.assertEqual(result["deferred"], 1)
+            result = renew_due(db, Offline(), grant["valid_until"])
+            self.assertEqual(result["reconnect"], 1)
+        self.assertFalse(self.read("me")["enabled"])
+        self.assertEqual(self.read("me")["grant_status"], "reconnect")

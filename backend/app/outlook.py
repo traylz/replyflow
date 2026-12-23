@@ -1,5 +1,4 @@
 """Local contract double for the managed Outlook mail bridge. No network I/O."""
-from secrets import token_urlsafe
 from time import time
 from pydantic import BaseModel, ConfigDict, Field
 from .database import new_id
@@ -23,13 +22,13 @@ class Delivery(BaseModel):
     message: Letter
 
 
-def connect(db, account):
+def connect(db, account, grant):
     """Emulate a successful consent return for the signed-in fixture identity."""
     address = account["address"]
     db.execute("""INSERT INTO connections VALUES (?,?,?,?,?)
                   ON CONFLICT(owner_id) DO UPDATE SET refresh_ticket=excluded.refresh_ticket""",
-               new_id(), account["id"], address, "inbox/" + address,
-               "demo_" + token_urlsafe(24))
+               new_id(), account["id"], address, grant.subscription, grant.ticket)
+    return db.one("SELECT id FROM connections WHERE owner_id=?", account["id"])["id"]
 
 
 def deliver(db, connection, message, text):

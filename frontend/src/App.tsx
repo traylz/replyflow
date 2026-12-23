@@ -85,8 +85,9 @@ function App() {
           <section className="panel">
             <h2>Outlook mailbox</h2>
             <p>{me.mailbox || me.address}</p>
-            {!me.mailbox ? <button disabled={busy} onClick={() => run(async () => {
-              await request("connect", "POST")
+            {(!me.mailbox || me.grant_status === "reconnect") ? <button disabled={busy} onClick={() => run(async () => {
+              const pending = await request<{state:string}>("connect", "POST")
+              await request("consent", "POST", pending)
               await refresh()
             })}>Connect Outlook · simulation</button> : <>
               <label className="toggle"><input type="checkbox" checked={active}
