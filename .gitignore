@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*.sqlite*
+.venv/
+node_modules/
+dist/
+.terraform/
+*.tfstate*
+*.tfplan
+.DS_Store
